@@ -30,13 +30,13 @@ const CounterInterface: React.FC<CounterInterfaceProps> = ({ currency, onAddTran
   const incrementValues = [1, 5, 10, 25, 50, 100];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 transition-colors duration-300">
       {/* Amount Display */}
       <div className="text-center">
-        <div className="text-6xl md:text-8xl font-bold text-gray-800 mb-4">
+        <div className="text-6xl md:text-8xl font-bold text-gray-800 dark:text-white mb-4">
           {currency}{amount.toFixed(2)}
         </div>
-        <p className="text-gray-600">Tap buttons below to set amount</p>
+        <p className="text-gray-600 dark:text-gray-400">Tap buttons below to set amount</p>
       </div>
 
       {/* Quick Amount Buttons */}
@@ -45,9 +45,9 @@ const CounterInterface: React.FC<CounterInterfaceProps> = ({ currency, onAddTran
           <button
             key={value}
             onClick={() => handleIncrement(value)}
-            className="bg-white hover:bg-gray-50 border-2 border-gray-200 hover:border-blue-300 rounded-xl p-4 text-center transition-all duration-200 shadow-sm hover:shadow-md"
+            className="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl p-4 text-center transition-all duration-300 shadow-sm hover:shadow-md"
           >
-            <span className="text-lg font-semibold text-gray-700">
+            <span className="text-lg font-semibold text-gray-700 dark:text-gray-300">
               +{currency}{value}
             </span>
           </button>
@@ -68,11 +68,11 @@ const CounterInterface: React.FC<CounterInterfaceProps> = ({ currency, onAddTran
             type="number"
             value={amount}
             onChange={(e) => setAmount(Math.max(0, parseFloat(e.target.value) || 0))}
-            className="w-32 text-center text-2xl font-bold border-2 border-gray-200 rounded-lg p-2 focus:border-blue-500 focus:outline-none"
+            className="w-32 text-center text-2xl font-bold border-2 border-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg p-2 focus:border-blue-500 focus:outline-none"
             min="0"
             step="0.01"
           />
-          <p className="text-sm text-gray-500">Manual entry</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Manual entry</p>
         </div>
         
         <button

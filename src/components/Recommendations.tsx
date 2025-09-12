@@ -116,28 +116,28 @@ const Recommendations: React.FC<RecommendationsProps> = ({ transactions, currenc
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
       {/* Header */}
-      <div className="bg-white shadow-sm">
+      <div className="bg-white dark:bg-gray-800 shadow-sm transition-colors duration-300">
         <div className="flex items-center px-6 py-4">
           <button
             onClick={onBack}
-            className="p-2 -ml-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 -ml-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
-            <ArrowLeft size={20} className="text-gray-600" />
+            <ArrowLeft size={20} className="text-gray-600 dark:text-gray-300" />
           </button>
-          <h1 className="ml-3 text-xl font-bold text-gray-900">Spending Insights</h1>
+          <h1 className="ml-3 text-xl font-bold text-gray-900 dark:text-white">Spending Insights</h1>
         </div>
       </div>
 
       <div className="p-6 space-y-6">
         {/* Overview Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-white rounded-xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">30-Day Spending</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">30-Day Spending</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
                   {currency}{insights.totalSpent.toFixed(2)}
                 </p>
               </div>
@@ -147,11 +147,11 @@ const Recommendations: React.FC<RecommendationsProps> = ({ transactions, currenc
             </div>
           </div>
           
-          <div className="bg-white rounded-xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Daily Average</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Daily Average</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
                   {currency}{insights.averageDaily.toFixed(2)}
                 </p>
               </div>
@@ -163,28 +163,28 @@ const Recommendations: React.FC<RecommendationsProps> = ({ transactions, currenc
         </div>
 
         {/* Recommendations */}
-        <div className="bg-white rounded-xl shadow-sm">
-          <div className="p-6 border-b border-gray-100">
-            <h2 className="text-lg font-semibold text-gray-900">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm transition-colors duration-300">
+          <div className="p-6 border-b border-gray-100 dark:border-gray-700">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
               Personalized Recommendations
             </h2>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
               Based on your spending patterns from the last 30 days
             </p>
           </div>
           
           {insights.recommendations.length === 0 ? (
             <div className="p-12 text-center">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Lightbulb size={24} className="text-gray-400" />
+              <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Lightbulb size={24} className="text-gray-400 dark:text-gray-500" />
               </div>
-              <p className="text-gray-500">No recommendations available yet</p>
-              <p className="text-sm text-gray-400 mt-2">
+              <p className="text-gray-500 dark:text-gray-400">No recommendations available yet</p>
+              <p className="text-sm text-gray-400 dark:text-gray-500 mt-2">
                 Start tracking your expenses to get personalized insights
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-gray-100 dark:divide-gray-700">
               {insights.recommendations.map((rec, index) => {
                 const Icon = rec.icon;
                 return (
@@ -194,10 +194,10 @@ const Recommendations: React.FC<RecommendationsProps> = ({ transactions, currenc
                         <Icon size={20} className={getIconColor(rec.type)} />
                       </div>
                       <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 mb-2">
+                        <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
                           {rec.title}
                         </h3>
-                        <p className="text-gray-600 text-sm leading-relaxed">
+                        <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
                           {rec.description}
                         </p>
                       </div>

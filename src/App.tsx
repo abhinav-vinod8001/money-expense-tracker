@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { Menu as MenuIcon } from 'lucide-react';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { useTheme } from './hooks/useTheme';
 import { Transaction, AppState } from './types';
 import Menu from './components/Menu';
 import CounterInterface from './components/CounterInterface';
@@ -8,6 +9,7 @@ import CurrencySelector from './components/CurrencySelector';
 import History from './components/History';
 import AboutUs from './components/AboutUs';
 import Recommendations from './components/Recommendations';
+import Settings from './components/Settings';
 
 const initialState: AppState = {
   transactions: [],
@@ -19,6 +21,7 @@ function App() {
   const [appState, setAppState] = useLocalStorage<AppState>('expenseTracker', initialState);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentView, setCurrentView] = useState<string>('home');
+  const { theme } = useTheme();
 
   const addTransaction = useCallback((amount: number, type: 'expense' | 'income') => {
     const now = new Date();
@@ -52,6 +55,22 @@ function App() {
     setCurrentView('home');
   }, []);
 
+  const handleDeleteTransaction = useCallback((id: string) => {
+    setAppState(prev => {
+      const transactionToDelete = prev.transactions.find(t => t.id === id);
+      if (!transactionToDelete) return prev;
+      
+      const newBalance = transactionToDelete.type === 'expense'
+        ? prev.balance + transactionToDelete.amount
+        : prev.balance - transactionToDelete.amount;
+      
+      return {
+        ...prev,
+        transactions: prev.transactions.filter(t => t.id !== id),
+        balance: newBalance,
+      };
+    });
+  }, [setAppState]);
   const renderCurrentView = () => {
     switch (currentView) {
       case 'currency':
@@ -68,6 +87,7 @@ function App() {
             transactions={appState.transactions}
             currency={appState.currency}
             onBack={handleBackToHome}
+            onDeleteTransaction={handleDeleteTransaction}
           />
         );
       case 'about':
@@ -80,23 +100,25 @@ function App() {
             onBack={handleBackToHome}
           />
         );
+      case 'settings':
+        return <Settings onBack={handleBackToHome} />;
       default:
         return (
-          <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+          <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors duration-300">
             {/* Header */}
-            <div className="relative bg-white shadow-sm">
+            <div className="relative bg-white dark:bg-gray-800 shadow-sm transition-colors duration-300">
               <div className="flex items-center justify-between px-6 py-4">
                 <button
                   onClick={() => setIsMenuOpen(true)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
                 >
-                  <MenuIcon size={24} className="text-gray-600" />
+                  <MenuIcon size={24} className="text-gray-600 dark:text-gray-300" />
                 </button>
                 
-                <h1 className="text-xl font-bold text-gray-900">Expense Tracker</h1>
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">Expense Tracker</h1>
                 
                 <div className="flex items-center space-x-2">
-                  <span className="text-sm text-gray-600">Balance:</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-400">Balance:</span>
                   <span className={`font-bold ${appState.balance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                     {appState.currency}{Math.abs(appState.balance).toFixed(2)}
                   </span>
@@ -118,12 +140,12 @@ function App() {
             {appState.transactions.length > 0 && (
               <div className="p-6">
                 <div className="max-w-2xl mx-auto">
-                  <div className="bg-white rounded-xl shadow-sm p-6">
+                  <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 transition-colors duration-300">
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-gray-900">Recent Transactions</h3>
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Recent Transactions</h3>
                       <button
                         onClick={() => setCurrentView('history')}
-                        className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                        className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium"
                       >
                         View All
                       </button>
@@ -133,10 +155,10 @@ function App() {
                       {appState.transactions.slice(0, 3).map((transaction) => (
                         <div key={transaction.id} className="flex items-center justify-between py-2">
                           <div>
-                            <span className="capitalize text-gray-900 font-medium">
+                            <span className="capitalize text-gray-900 dark:text-white font-medium">
                               {transaction.type}
                             </span>
-                            <span className="text-sm text-gray-500 ml-2">
+                            <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">
                               {transaction.time}
                             </span>
                           </div>

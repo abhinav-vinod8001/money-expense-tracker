@@ -1,14 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { ArrowLeft, TrendingUp, TrendingDown, Calendar } from 'lucide-react';
+import { ArrowLeft, TrendingUp, TrendingDown, Calendar, IndianRupee, Trash2 } from 'lucide-react';
 import { Transaction } from '../types';
+import { convertToINR, formatINR } from '../data/exchangeRates';
 
 interface HistoryProps {
   transactions: Transaction[];
   currency: string;
   onBack: () => void;
+  onDeleteTransaction: (id: string) => void;
 }
 
-const History: React.FC<HistoryProps> = ({ transactions, currency, onBack }) => {
+const History: React.FC<HistoryProps> = ({ transactions, currency, onBack, onDeleteTransaction }) => {
   const [selectedMonth, setSelectedMonth] = useState(() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -35,11 +37,11 @@ const History: React.FC<HistoryProps> = ({ transactions, currency, onBack }) => 
   const monthlyStats = useMemo(() => {
     const totalExpenses = filteredTransactions
       .filter(t => t.type === 'expense')
-      .reduce((sum, t) => sum + t.amount, 0);
+      .reduce((sum, t) => sum + convertToINR(t.amount, currency), 0);
     
     const totalIncome = filteredTransactions
       .filter(t => t.type === 'income')
-      .reduce((sum, t) => sum + t.amount, 0);
+      .reduce((sum, t) => sum + convertToINR(t.amount, currency), 0);
 
     return { totalExpenses, totalIncome, net: totalIncome - totalExpenses };
   }, [filteredTransactions]);
@@ -51,31 +53,31 @@ const History: React.FC<HistoryProps> = ({ transactions, currency, onBack }) => 
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <div className="bg-white shadow-sm">
+      <div className="bg-white dark:bg-gray-800 shadow-sm">
         <div className="flex items-center px-6 py-4">
           <button
             onClick={onBack}
-            className="p-2 -ml-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 -ml-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
           >
-            <ArrowLeft size={20} className="text-gray-600" />
+            <ArrowLeft size={20} className="text-gray-600 dark:text-gray-300" />
           </button>
-          <h1 className="ml-3 text-xl font-bold text-gray-900">Transaction History</h1>
+          <h1 className="ml-3 text-xl font-bold text-gray-900 dark:text-white">Transaction History</h1>
         </div>
       </div>
 
       <div className="p-6 space-y-6">
         {/* Month Selector */}
-        <div className="bg-white rounded-xl p-6 shadow-sm">
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center space-x-3 mb-4">
-            <Calendar size={20} className="text-gray-600" />
-            <h2 className="text-lg font-semibold text-gray-900">Select Month</h2>
+            <Calendar size={20} className="text-gray-600 dark:text-gray-300" />
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Select Month</h2>
           </div>
           <select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-4 py-3 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             {months.map((month) => (
               <option key={month} value={month}>
@@ -86,37 +88,44 @@ const History: React.FC<HistoryProps> = ({ transactions, currency, onBack }) => 
         </div>
 
         {/* Monthly Summary */}
+        <div className="bg-gradient-to-r from-orange-500 to-red-600 rounded-xl p-4 text-white mb-4">
+          <div className="flex items-center justify-center space-x-2">
+            <IndianRupee size={20} />
+            <p className="text-sm font-medium">All amounts converted to Indian Rupees (INR)</p>
+          </div>
+        </div>
+        
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white rounded-xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Total Expenses</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Expenses</p>
                 <p className="text-2xl font-bold text-red-600">
-                  {currency}{monthlyStats.totalExpenses.toFixed(2)}
+                  {formatINR(monthlyStats.totalExpenses)}
                 </p>
               </div>
               <TrendingDown className="text-red-600" size={24} />
             </div>
           </div>
           
-          <div className="bg-white rounded-xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Total Income</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Income</p>
                 <p className="text-2xl font-bold text-green-600">
-                  {currency}{monthlyStats.totalIncome.toFixed(2)}
+                  {formatINR(monthlyStats.totalIncome)}
                 </p>
               </div>
               <TrendingUp className="text-green-600" size={24} />
             </div>
           </div>
           
-          <div className="bg-white rounded-xl p-6 shadow-sm">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Net Balance</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Net Balance</p>
                 <p className={`text-2xl font-bold ${monthlyStats.net >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {currency}{Math.abs(monthlyStats.net).toFixed(2)}
+                  {formatINR(Math.abs(monthlyStats.net))}
                 </p>
               </div>
               <div className={`p-2 rounded-lg ${monthlyStats.net >= 0 ? 'bg-green-100' : 'bg-red-100'}`}>
@@ -131,24 +140,24 @@ const History: React.FC<HistoryProps> = ({ transactions, currency, onBack }) => 
         </div>
 
         {/* Transactions List */}
-        <div className="bg-white rounded-xl shadow-sm">
-          <div className="p-6 border-b border-gray-100">
-            <h2 className="text-lg font-semibold text-gray-900">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm">
+          <div className="p-6 border-b border-gray-100 dark:border-gray-700">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
               Transactions ({filteredTransactions.length})
             </h2>
           </div>
           
           {filteredTransactions.length === 0 ? (
             <div className="p-12 text-center">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Calendar size={24} className="text-gray-400" />
+              <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Calendar size={24} className="text-gray-400 dark:text-gray-500" />
               </div>
-              <p className="text-gray-500">No transactions found for this month</p>
+              <p className="text-gray-500 dark:text-gray-400">No transactions found for this month</p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-gray-100 dark:divide-gray-700">
               {filteredTransactions.map((transaction) => (
-                <div key={transaction.id} className="p-6 flex items-center justify-between">
+                <div key={transaction.id} className="p-6 flex items-center justify-between group">
                   <div className="flex items-center space-x-4">
                     <div className={`p-3 rounded-lg ${
                       transaction.type === 'expense' 
@@ -162,21 +171,33 @@ const History: React.FC<HistoryProps> = ({ transactions, currency, onBack }) => 
                       )}
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900 capitalize">
+                      <p className="font-semibold text-gray-900 dark:text-white capitalize">
                         {transaction.type}
                       </p>
-                      <p className="text-sm text-gray-500">
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
                         {transaction.date} at {transaction.time}
                       </p>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className={`text-lg font-bold ${
-                      transaction.type === 'expense' ? 'text-red-600' : 'text-green-600'
-                    }`}>
-                      {transaction.type === 'expense' ? '-' : '+'}
-                      {currency}{transaction.amount.toFixed(2)}
-                    </p>
+                  <div className="flex items-center space-x-4">
+                    <div className="text-right">
+                      <p className={`text-lg font-bold ${
+                        transaction.type === 'expense' ? 'text-red-600' : 'text-green-600'
+                      }`}>
+                        {transaction.type === 'expense' ? '-' : '+'}
+                        {formatINR(convertToINR(transaction.amount, currency))}
+                      </p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">
+                        Original: {currency}{transaction.amount.toFixed(2)}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => onDeleteTransaction(transaction.id)}
+                      className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all duration-200 opacity-0 group-hover:opacity-100"
+                      title="Delete transaction"
+                    >
+                      <Trash2 size={16} />
+                    </button>
                   </div>
                 </div>
               ))}
